@@ -1,0 +1,3 @@
+[submodule "third_party/neon-js"]
+	path = third_party/neon-js
+	url = https://github.com/Miogram/neon-js.git

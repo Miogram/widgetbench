@@ -1,0 +1,22 @@
+<!-- widgetbench sample (GPL-3.0-or-later): a canvas 2D animation drawn every frame -->
+<style>body{margin:12px}</style>
+<canvas id="c" width="240" height="240" style="width:120px;height:120px"></canvas>
+<script>
+  const ctx = document.getElementById('c').getContext('2d');
+  function draw(ts) {
+    ctx.clearRect(0, 0, 240, 240);
+    for (let i = 0; i < 12; i++) {
+      const a = ts / 600 + i * Math.PI / 6;
+      ctx.beginPath();
+      ctx.globalAlpha = (i + 1) / 12;
+      ctx.fillStyle = `hsl(${(i * 30 + ts / 20) % 360}, 70%, 50%)`;
+      ctx.arc(120 + 80 * Math.cos(a), 120 + 80 * Math.sin(a), 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#333'; ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(Math.round(ts / 1000) + ' s', 120, 128);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+</script>

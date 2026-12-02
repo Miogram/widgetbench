@@ -1,0 +1,18 @@
+<!-- widgetbench sample (GPL-3.0-or-later): tabs, an accordion and a filtered list -->
+<style>body{font:14px system-ui,sans-serif;margin:12px} .tab{padding:6px 12px;border:0;background:none} .tab.on{border-bottom:2px solid #2481cc} .p{display:none;padding:8px 0} .p.on{display:block} li.hide{display:none}</style>
+<div><button class="tab on" data-p="0">Items</button><button class="tab" data-p="1">About</button></div>
+<div class="p on" id="p0"><button id="f">Only even</button><ul id="list"></ul></div>
+<div class="p" id="p1"><details><summary>What is this?</summary>A sample widget.</details></div>
+<script>
+  const list = document.getElementById('list');
+  for (let i = 1; i <= 40; i++) { const li = document.createElement('li'); li.textContent = 'Item ' + i; li.dataset.n = i; list.appendChild(li); }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.p').forEach((p, i) => p.classList.toggle('on', String(i) === t.dataset.p));
+  }));
+  let even = false;
+  document.getElementById('f').addEventListener('click', () => {
+    even = !even;
+    list.querySelectorAll('li').forEach(li => li.classList.toggle('hide', even && li.dataset.n % 2 === 1));
+  });
+</script>

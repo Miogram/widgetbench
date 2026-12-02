@@ -1,0 +1,14 @@
+<!-- widgetbench sample (GPL-3.0-or-later): a ticking clock with a stopwatch -->
+<style>body{font:15px system-ui,sans-serif;margin:12px} #t{font-size:32px;font-variant-numeric:tabular-nums}</style>
+<div id="t">--:--:--</div><div id="sw">0.0 s</div><button id="go">Start</button>
+<script>
+  const pad = n => String(n).padStart(2, '0');
+  const t = document.getElementById('t'), sw = document.getElementById('sw'), go = document.getElementById('go');
+  setInterval(() => { const d = new Date(); t.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }, 250);
+  let start = 0, timer = 0;
+  go.addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = 0; go.textContent = 'Start'; return; }
+    start = performance.now(); go.textContent = 'Stop';
+    timer = setInterval(() => { sw.textContent = ((performance.now() - start) / 1000).toFixed(1) + ' s'; }, 100);
+  });
+</script>

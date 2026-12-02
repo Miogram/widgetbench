@@ -1,0 +1,13 @@
+<!-- widgetbench sample (GPL-3.0-or-later): an SVG line chart computed from 2,000 points -->
+<style>body{font:12px system-ui,sans-serif;margin:12px}</style>
+<svg id="s" viewBox="0 0 300 120" width="300" height="120"></svg><div id="cap"></div>
+<script>
+  const pts = [];
+  let v = 50;
+  for (let i = 0; i < 2000; i++) { v += Math.sin(i / 37) * 1.5 + (Math.random() - 0.5) * 3; pts.push(v); }
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + (i * 300 / 1999).toFixed(2) + ' ' + (115 - (p - min) * 110 / (max - min)).toFixed(2)).join(' ');
+  document.getElementById('s').innerHTML = `<path d="${d}" fill="none" stroke="#2481cc" stroke-width="1"/>`;
+  const avg = pts.reduce((a, b) => a + b, 0) / pts.length;
+  document.getElementById('cap').textContent = `min ${min.toFixed(1)} · max ${max.toFixed(1)} · avg ${avg.toFixed(1)}`;
+</script>

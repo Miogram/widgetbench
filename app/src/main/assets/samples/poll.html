@@ -1,0 +1,21 @@
+<!-- widgetbench sample (GPL-3.0-or-later): a poll that asks the bot and follows the shared state -->
+<style>body{font:14px system-ui,sans-serif;margin:12px} .opt{display:flex;justify-content:space-between;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f1f3f5} .opt.me{outline:2px solid var(--tg-theme-button-color,#2481cc)}</style>
+<b>Lunch?</b><div id="opts"></div><div id="st" style="color:#888"></div>
+<script>
+  const T = window.TelegramWidget, opts = ['Pizza', 'Sushi', 'Salad', 'Ramen'];
+  let votes = [3, 5, 1, 2], mine = -1;
+  const box = document.getElementById('opts'), st = document.getElementById('st');
+  function render() {
+    const total = votes.reduce((a, b) => a + b, 0);
+    box.innerHTML = opts.map((o, i) => `<div class="opt${i === mine ? ' me' : ''}" data-i="${i}"><span>${o}</span><span>${Math.round(votes[i] * 100 / total)}%</span></div>`).join('');
+  }
+  box.addEventListener('click', e => {
+    const el = e.target.closest('.opt'); if (!el) return;
+    mine = Number(el.dataset.i); votes[mine]++; render();
+    st.textContent = 'Sending…';
+    T.request('vote:' + mine).then(a => { st.textContent = a.result ? 'Saved' : 'Saved (no answer)'; }, err => { st.textContent = 'Not sent: ' + (err.code || err.message); });
+    T.HapticFeedback.selectionChanged();
+  });
+  T.onEvent('chatDataChanged', () => { try { const d = JSON.parse(T.chatData || '{}'); if (Array.isArray(d.votes)) { votes = d.votes; render(); } } catch (e) {} });
+  render();
+</script>

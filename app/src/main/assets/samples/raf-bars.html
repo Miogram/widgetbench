@@ -1,0 +1,18 @@
+<!-- widgetbench sample (GPL-3.0-or-later): bars animated with requestAnimationFrame, every frame -->
+<style>body{font:13px system-ui,sans-serif;margin:12px} .row{display:flex;align-items:center;gap:8px;margin:4px 0} .bar{height:10px;background:var(--tg-theme-button-color,#2481cc);border-radius:5px}</style>
+<div id="rows"></div>
+<script>
+  const names = ['CPU', 'GPU', 'RAM', 'Disk', 'Net', 'Battery', 'Temp', 'Fan'];
+  const rows = document.getElementById('rows');
+  rows.innerHTML = names.map((n, i) => `<div class="row"><span style="width:60px">${n}</span><div class="bar" id="b${i}"></div><span id="v${i}"></span></div>`).join('');
+  const bars = names.map((_, i) => [document.getElementById('b' + i), document.getElementById('v' + i)]);
+  function frame(ts) {
+    bars.forEach(([b, v], i) => {
+      const x = 50 + 45 * Math.sin(ts / (400 + i * 90) + i);
+      b.style.width = (x * 2).toFixed(1) + 'px';
+      v.textContent = Math.round(x) + '%';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>

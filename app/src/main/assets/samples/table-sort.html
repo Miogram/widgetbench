@@ -1,0 +1,17 @@
+<!-- widgetbench sample (GPL-3.0-or-later): a table built from data, sorted by tapping a header -->
+<style>body{font:13px system-ui,sans-serif;margin:12px} table{border-collapse:collapse;width:100%} th,td{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left} th{cursor:pointer} .num{text-align:right}</style>
+<table><thead><tr><th data-k="city">City</th><th data-k="pop" class="num">Population</th><th data-k="area" class="num">Area</th><th data-k="dens" class="num">Density</th></tr></thead><tbody id="tb"></tbody></table>
+<script>
+  const data = [['Lisbon', 545, 100], ['Berlin', 3645, 891], ['Tbilisi', 1202, 504], ['Tokyo', 13960, 2194], ['Oslo', 709, 454],
+    ['Madrid', 3305, 604], ['Warsaw', 1863, 517], ['Dublin', 592, 117], ['Yerevan', 1093, 223], ['Riga', 605, 304]]
+    .map(([city, pop, area]) => ({ city, pop, area, dens: Math.round(pop * 1000 / area) }));
+  let key = 'pop', asc = false;
+  const tb = document.getElementById('tb');
+  function render() {
+    const rows = [...data].sort((a, b) => (typeof a[key] === 'string' ? a[key].localeCompare(b[key]) : a[key] - b[key]) * (asc ? 1 : -1));
+    tb.innerHTML = rows.map(r => `<tr><td>${r.city}</td><td class="num">${r.pop.toLocaleString('en-US')}k</td><td class="num">${r.area}</td><td class="num">${r.dens}</td></tr>`).join('');
+    document.querySelectorAll('th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === key ? (asc ? ' ▲' : ' ▼') : ''));
+  }
+  document.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { asc = th.dataset.k === key ? !asc : true; key = th.dataset.k; render(); }));
+  render();
+</script>

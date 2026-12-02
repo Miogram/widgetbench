@@ -1,0 +1,13 @@
+<!-- widgetbench sample (GPL-3.0-or-later): a counter kept in localStorage -->
+<style>body{font:15px system-ui,sans-serif;margin:12px} .n{font-size:40px;font-weight:700} button{padding:8px 16px;margin-right:6px}</style>
+<div class="n" id="n">0</div>
+<button id="dec">−</button><button id="inc">+</button><button id="reset">Reset</button>
+<script>
+  const el = document.getElementById('n');
+  let n = Number(localStorage.getItem('n') || 0);
+  const show = () => { el.textContent = String(n); localStorage.setItem('n', String(n)); };
+  document.getElementById('inc').addEventListener('click', () => { n++; show(); });
+  document.getElementById('dec').addEventListener('click', () => { n--; show(); });
+  document.getElementById('reset').addEventListener('click', () => { n = 0; show(); });
+  show();
+</script>

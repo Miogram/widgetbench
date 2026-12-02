@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Plain shell steps only (the organisation allows no third-party actions).
+# The APK built here contains only the built-in sample widgets. Telegram's corpus widgets have no licence, so they are
+# not put into publicly downloadable artefacts; run scripts/fetch-corpus.sh locally to build with them (see README).
+# On a tag vX.Y the APK is attached to a GitHub release.
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+          git submodule update -q --init --recursive
+      - name: JDK 25
+        run: |
+          mkdir -p "$RUNNER_TEMP/jdk"
+          curl -fsSL "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" \
+            | tar -xz -C "$RUNNER_TEMP/jdk" --strip-components=1
+          echo "JAVA_HOME=$RUNNER_TEMP/jdk" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/jdk/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: ./gradlew --console=plain --no-daemon :app:assembleRelease
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "widgetbench-${GITHUB_REF_NAME}.apk"
+          gh release create "${GITHUB_REF_NAME}" "widgetbench-${GITHUB_REF_NAME}.apk" \
+            --repo "${GITHUB_REPOSITORY}" --title "widgetbench ${GITHUB_REF_NAME}" --generate-notes
